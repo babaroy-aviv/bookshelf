@@ -125,7 +125,7 @@
   .backcover.has-cover{position:relative;overflow:hidden;border:none;background:#1a1016;color:#f1e9df}
   .backcover .bc-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(34px) brightness(.45) saturate(1.35);transform:scale(1.2);z-index:0}
   .backcover .bc-tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,16,.5),rgba(18,10,16,.86));z-index:0}
-  .backcover.has-cover > .detail, .backcover.has-cover > .backstrip, .backcover.has-cover > .move, .backcover.has-cover > .detail-actions{position:relative;z-index:1}
+  .backcover.has-cover > .detail, .backcover.has-cover > .backstrip, .backcover.has-cover > .move, .backcover.has-cover > .detail-actions, .backcover.has-cover > .rc{position:relative;z-index:1}
   .backcover.has-cover .t-he{color:#fff}
   .backcover.has-cover .t-en{color:rgba(243,237,221,.8)}
   .backcover.has-cover .author{color:#f1e9df}
@@ -229,6 +229,30 @@
   .page ul{padding-inline-start:22px}
   .a4-note{color:#b7a685;font-size:11px;text-align:center;margin-top:8px}
 
+  /* ---- research card ---- */
+  .bstrip .bmarks{flex:0 0 auto;display:flex;gap:5px;align-items:center;font-size:11px;font-weight:700;margin-inline-start:auto}
+  .bstrip .bmarks + .bread{margin-inline-start:6px}
+  .bstrip .mk{padding:1px 6px;border-radius:9px;background:rgba(0,0,0,.22);white-space:nowrap}
+  .bstrip .mk.warn{background:rgba(160,40,30,.55);color:#fff}
+  .bstrip .mk.soft{background:rgba(255,255,255,.18)}
+  .dsw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}
+  .legend{font-size:12px;color:#b7a685;margin:8px 2px 0;line-height:1.7}
+  .legend b{color:#e9ddc4;font-weight:700}
+  .rc{margin-top:18px;border-top:1px solid rgba(0,0,0,.12);padding-top:6px}
+  .rc .row{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
+  .rc .k{flex:0 0 104px;font-size:12px;font-weight:700;color:var(--ba);letter-spacing:.03em;padding-top:2px}
+  .rc .v{flex:1;font-size:14.5px;line-height:1.6;color:#33291d;white-space:pre-wrap}
+  .rc .v.muted{color:#9a8a72;font-style:italic}
+  .rc ol{margin:0;padding-inline-start:20px}
+  .rc ol li{margin-bottom:3px}
+  .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:10px;margin-inline-start:6px;vertical-align:middle}
+  .pill.ok{background:#3d5a3f;color:#fff}.pill.draft{background:#c19a45;color:#211a12}.pill.none{background:#8a3a2e;color:#fff}
+  .pill.no{background:#8a3a2e;color:#fff}.pill.unk{background:#bbb;color:#222}
+  .backcover.has-cover .rc .v{color:#eadfd4}
+  .floorchk{display:flex;gap:6px;flex-wrap:wrap}
+  .floorchk label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ink);padding:5px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:0;letter-spacing:0}
+  .formsec{margin:18px 0 10px;padding-top:12px;border-top:2px solid var(--line);font-family:'Frank Ruhl Libre',serif;font-weight:700;color:var(--oxblood);font-size:16px}
+
   @media (max-width:560px){
     .brand h1{font-size:30px}
     .card-body{padding:14px}
@@ -257,6 +281,25 @@
       <input type="file" id="importFile" accept="application/json" hidden />
     </div>
   </header>
+  <div class="filterbar" id="viewbar">
+    <span class="flabel">סידור:</span>
+    <button data-view="floors" class="on">לפי קומות הסקירה</button>
+    <button data-view="reading">לפי קריאה</button>
+  </div>
+  <div class="filterbar" id="filterbar">
+    <span class="flabel">הצג:</span>
+    <button data-f="all" class="on">הכול</button>
+    <button data-f="review">בסקירה</button>
+    <button data-f="nosum">אין סיכום</button>
+    <button data-f="draft">סיכום לא אומת</button>
+    <button data-f="noaccess">לא נגיש לי</button>
+    <button data-f="notook">חסר "מה לקחתי"</button>
+    <button data-f="old">לפני 2000</button>
+    <button data-f="dups">כפולים אפשריים</button>
+    <button id="reviewBtn" style="margin-inline-start:auto">🃏 חזרה על טענות</button>
+  </div>
+  <div class="filterbar" id="discbar"></div>
+  <div class="legend"><b>◆1</b> נכנס לקומה 1 בסקירה · <b>אין סיכום</b> / <b>טיוטה</b> מצב הסיכום · <b>✗ קובץ</b> המאמר לא נגיש לך · <b>✓</b> קראתי</div>
   <div class="shelves" id="shelves"></div>
 </div>
 
@@ -304,18 +347,70 @@
         <div class="field"><label>קישור לתמונת כריכה</label><input type="text" id="coverUrl" class="ltr" placeholder="https://..." /></div>
       </div>
       <div class="field">
-        <label>מהגב / המלצות</label>
+        <label>סיכום נגיש (נפתח ראשון בכרטיס)</label>
         <textarea id="blurb" placeholder="הטקסט שמאחורי הספר — נכנס אוטומטית מהחיפוש, וניתן לעריכה"></textarea>
       </div>
       <div class="field">
         <label>מילת מפתח לכריכה מושגית (למאמר ללא כריכה)</label>
         <input type="text" id="keyword" placeholder="לדוגמה: מוסר · פרפורמטיביות · מומחיות" />
       </div>
+      <div class="formsec">כרטיס מחקר</div>
+      <div class="field">
+        <label>דיסציפלינה (לפי כתב העת / ההוצאה)</label>
+        <div class="seg" id="discSeg">
+          <button type="button" data-v="edu">מחקר חינוך</button>
+          <button type="button" data-v="soc">סוציולוגיה</button>
+          <button type="button" data-v="anth">אנתרופולוגיה</button>
+          <button type="button" data-v="phil">פילוסופיה</button>
+          <button type="button" data-v="pol">מדע המדינה ומדיניות</button>
+          <button type="button" data-v="org">ארגון ופסיכולוגיה</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>נכנס לסקירה — באיזו קומה</label>
+        <div class="floorchk" id="floorChk">
+          <label><input type="checkbox" value="1">1 מחסור ועזיבה</label>
+          <label><input type="checkbox" value="2">2 משחיקה לדה-מורליזציה</label>
+          <label><input type="checkbox" value="3">3 המנגנון המוסדי</label>
+          <label><input type="checkbox" value="4">4 הממד האופקי</label>
+          <label><input type="checkbox" value="5">5 השבר המוסרי</label>
+          <label><input type="checkbox" value="6">6 דרכי התמודדות</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>מצב הסיכום (הסיכום עצמו הוא שדה "סיכום נגיש" למעלה)</label>
+        <div class="seg" id="sumSeg">
+          <button type="button" data-v="draft">טיוטה — לא אומת מול המקור</button>
+          <button type="button" data-v="verified">אומת מול המקור</button>
+        </div>
+      </div>
+      <div class="field"><label>ראשי פרקים — טענה אחת בכל שורה</label><textarea id="heads" style="min-height:96px"></textarea></div>
+      <div class="field"><label>מה לקחתי מהמחקר</label><textarea id="took"></textarea></div>
+      <div class="two">
+        <div class="field"><label>איפה זה נמצא במקור (פרק / עמוד)</label><input type="text" id="whereSource" /></div>
+        <div class="field"><label>איפה זה אצלי (קומה / פסקה)</label><input type="text" id="whereMine" /></div>
+      </div>
+      <div class="field">
+        <label>המאמר המלא נגיש לי?</label>
+        <div class="seg" id="accSeg">
+          <button type="button" data-v="yes">כן</button>
+          <button type="button" data-v="no">לא</button>
+          <button type="button" data-v="">לא סימנתי</button>
+        </div>
+      </div>
+      <div class="field"><label>קישור לקובץ (דרייב / PDF)</label><input type="text" id="fileUrl" class="ltr" placeholder="https://..." /></div>
       <div class="form-actions">
         <button class="btn btn-primary" id="saveBtn">שמור למדף</button>
         <button class="btn btn-edit" data-close>ביטול</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="reviewOverlay">
+  <div class="card">
+    <div class="card-head"><h2>חזרה על טענות</h2><button class="x" data-close>&times;</button></div>
+    <div class="card-body" id="reviewBody"></div>
   </div>
 </div>
 
@@ -391,6 +486,7 @@
   function hueHash(str){var h=0;str=str||"x";for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h%360;}
   // each item's signature colour — its themePrimary if set, else a unique hue. Used for BOTH spine and back cover.
   function signatureBg(b){
+    if(b.discipline && DISC[b.discipline]) return DISC[b.discipline].c;
     if(b.coverColor && toRgb(b.coverColor)) return b.coverColor;
     if(b.themePrimary && toRgb(b.themePrimary)) return b.themePrimary;
     return toHex(hslToHex(hueHash(b.titleHe||b.titleEn||b.id), 42, 38));
@@ -429,7 +525,7 @@
   function lum(c){return (0.299*c.r+0.587*c.g+0.114*c.b)/255;}
   function deriveTheme(b){
     var pHex=signatureBg(b);
-    var aHex=(b.themeAccent&&toRgb(b.themeAccent))?b.themeAccent:pHex;
+    var aHex=(b.discipline&&DISC[b.discipline])?DISC[b.discipline].a:((b.themeAccent&&toRgb(b.themeAccent))?b.themeAccent:pHex);
     var p=toRgb(pHex)||{r:107,g:86,b:54}, a=toRgb(aHex)||p;
     if(lum(a)>0.5){var f=0.44/Math.max(lum(a),0.01);a={r:a.r*f,g:a.g*f,b:a.b*f};}
     var paper=toRgb("#f4ecdb");
@@ -510,6 +606,13 @@
     var lbl=el("div","blabel");
     var t=el("span","btitle"); t.textContent=titleTxt; lbl.appendChild(t);
     if(authTxt){ var au=el("span","bauthor"); au.textContent="· "+authTxt; lbl.appendChild(au); }
+    var mk=el("span","bmarks"), fl=floorsOf(b), ss=sumState(b);
+    if(fl.length){ var m1=el("span","mk"); m1.textContent="◆"+fl.join(","); mk.appendChild(m1); }
+    if(ss==="none"){ var m2=el("span","mk warn"); m2.textContent="אין סיכום"; mk.appendChild(m2); }
+    else if(ss==="draft"){ var m3=el("span","mk soft"); m3.textContent="טיוטה"; mk.appendChild(m3); }
+    if(dupSet[b.id]){ var m5=el("span","mk warn"); m5.textContent="כפול?"; mk.appendChild(m5); }
+    if(b.accessible==="no"){ var m4=el("span","mk warn"); m4.textContent="✗ קובץ"; mk.appendChild(m4); }
+    if(mk.children.length) lbl.appendChild(mk);
     if(b.read){ var rd=el("span","bread"); rd.textContent="✓"; lbl.appendChild(rd); }
     s.appendChild(lbl);
     paintStrip(s,bg);
@@ -521,6 +624,45 @@
     return s;
   }
 
+  var FLOORS=[
+    {n:1,label:"קומה 1 · מחסור ועזיבה: התמונה המקובלת"},
+    {n:2,label:"קומה 2 · משחיקה לדה-מורליזציה"},
+    {n:3,label:"קומה 3 · המנגנון המוסדי"},
+    {n:4,label:"קומה 4 · הממד האופקי"},
+    {n:5,label:"קומה 5 · השבר המוסרי הכרוני"},
+    {n:6,label:"קומה 6 · דרכי התמודדות"}
+  ];
+  var DISC={
+    edu:{label:"מחקר חינוך",c:"#2f5d8a",a:"#1b3651"},
+    soc:{label:"סוציולוגיה",c:"#8a5a2b",a:"#4d3117"},
+    anth:{label:"אנתרופולוגיה",c:"#3f6e3a",a:"#223d1f"},
+    phil:{label:"פילוסופיה",c:"#6b3f7a",a:"#3b2244"},
+    pol:{label:"מדע המדינה ומדיניות",c:"#8a2f2f",a:"#4a1919"},
+    org:{label:"ארגון ופסיכולוגיה",c:"#2f7470",a:"#18403d"}
+  };
+  var viewMode="floors", rFilter="all", dFilter="all";
+  function normT(x){ return (x||"").toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g," ").replace(/\s+/g," ").trim(); }
+  function dupKey(b){ return [normT(b.titleEn), normT(b.titleHe)].filter(Boolean); }
+  function findDups(list){
+    var seen={}, d={};
+    list.forEach(function(b){ dupKey(b).forEach(function(k){ if(k.length<6) return; if(seen[k] && seen[k]!==b.id){ d[b.id]=1; d[seen[k]]=1; } else seen[k]=b.id; }); });
+    return d;
+  }
+  var dupSet={};
+  function floorsOf(b){ return Array.isArray(b.floors)?b.floors.map(Number).filter(function(x){return x>=1&&x<=6;}):[]; }
+  function sumState(b){ if(!(b.blurb||"").trim()) return "none"; return b.summaryStatus==="verified"?"verified":"draft"; }
+  function passesR(b){
+    switch(rFilter){
+      case "review": return floorsOf(b).length>0;
+      case "nosum": return sumState(b)==="none";
+      case "draft": return sumState(b)==="draft";
+      case "noaccess": return b.accessible!=="yes";
+      case "notook": return !(b.took||"").trim();
+      case "old": return b.year && Number(String(b.year).slice(0,4))<2000;
+      case "dups": return !!dupSet[b.id];
+      default: return true;
+    }
+  }
   var readFilter="all";
   var libFilter="phd";
   function passesFilter(b){ return readFilter==="all" || (readFilter==="read"?!!b.read:!b.read); }
@@ -529,7 +671,9 @@
 
   async function render(){
     var all=await allBooks();
-    var books=all.filter(passesLib);
+    dupSet=findDups(all);
+    renderLegend(all.filter(passesLib));
+    var books=all.filter(passesLib).filter(passesR).filter(function(b){return dFilter==="all"||b.discipline===dFilter;});
     var total=books.length;
     var readCount=books.filter(function(b){return b.read;}).length;
     $("#count").textContent = total? (total+" פריטים · "+readCount+" נקראו למחקר") : "הספרייה עוד ריקה";
@@ -541,6 +685,29 @@
       host.appendChild(e);return;
     }
 
+    function addSection(label,items,emptyTxt){
+      var sec=el("div","section");
+      var head=el("div","sec-head");
+      var lbl=el("span","lbl");lbl.textContent=label;head.appendChild(lbl);
+      head.appendChild(el("div","rule"));
+      var n=el("span","n");n.textContent=items.length;head.appendChild(n);
+      sec.appendChild(head);
+      var row=el("div","brack");
+      if(items.length){ items.forEach(function(b){row.appendChild(spineEl(b));}); }
+      else{ var re=el("div","row-empty");re.textContent=emptyTxt;row.appendChild(re); }
+      sec.appendChild(row);
+      host.appendChild(sec);
+    }
+    var inRev=books.filter(function(b){return floorsOf(b).length>0;}).length;
+    var noSum=books.filter(function(b){return sumState(b)==="none";}).length;
+    $("#count").textContent += " · "+inRev+" בסקירה · "+noSum+" בלי סיכום";
+    if(viewMode==="floors"){
+      FLOORS.forEach(function(f){
+        addSection(f.label, books.filter(function(b){return floorsOf(b).indexOf(f.n)!==-1;}), "אין כאן פריטים בסינון הנוכחי.");
+      });
+      addSection("לא נכנס לסקירה (עדיין)", books.filter(function(b){return floorsOf(b).length===0;}), "הכול נכנס לסקירה.");
+      return;
+    }
     // full shelves — show every shelf that belongs to the current library (even if empty)
     SHELVES.forEach(function(sh){
       if(!shelfInLib(sh)) return;
@@ -605,9 +772,11 @@
             (b.titleEn?'<p class="t-en">'+esc(b.titleEn)+'</p>':'')+
             authorLine+
             (b.year?'<span class="year">'+esc(b.year)+'</span>':'')+
-            (b.blurb?'<div class="blurb-head"><span class="tick"></span><span class="lbl">מהגב</span></div><div class="blurb">'+esc(b.blurb)+'</div>':'')+
+            '<div class="blurb-head"><span class="tick"></span><span class="lbl">סיכום נגיש</span>'+sumPill(b)+'</div>'+
+            (b.blurb?'<div class="blurb">'+esc(b.blurb)+'</div>':'<div class="blurb" style="color:#9a8a72;font-style:italic">עוד אין סיכום. "ערוך פרטים" כדי להוסיף.</div>')+
           '</div>'+
         '</div>'+
+        researchCard(b)+
         (b.blurb||footAuthor?'<div class="backstrip"><span>'+(footAuthor||'')+(b.year?' · '+esc(b.year):'')+'</span><span class="bars">||‖|‖‖|‖|</span></div>':'')+
         '<div class="move" id="moveBox">'+
           '<span>מדף:</span>'+
@@ -677,6 +846,43 @@
     showOverlay($("#detailOverlay"));
   }
 
+  function renderLegend(list){
+    var bar=$("#discbar"); if(!bar) return;
+    var html='<span class="flabel">צבע = דיסציפלינה:</span><button data-d="all" class="'+(dFilter==="all"?"on":"")+'">כולן</button>';
+    Object.keys(DISC).forEach(function(k){
+      var n=list.filter(function(b){return b.discipline===k;}).length;
+      var r=list.filter(function(b){return b.discipline===k&&floorsOf(b).length;}).length;
+      html+='<button data-d="'+k+'" class="'+(dFilter===k?"on":"")+'" title="'+r+' מהם בסקירה"><span class="dsw" style="background:'+DISC[k].c+'"></span>'+DISC[k].label+' '+n+'</button>';
+    });
+    var none=list.filter(function(b){return !b.discipline;}).length;
+    if(none) html+='<span class="flabel">· '+none+' בלי דיסציפלינה</span>';
+    bar.innerHTML=html;
+    Array.prototype.forEach.call(bar.querySelectorAll("button"),function(btn){
+      btn.addEventListener("click",function(){ dFilter=btn.getAttribute("data-d"); render(); });
+    });
+  }
+  function sumPill(b){ var s=sumState(b);
+    return s==="verified"?'<span class="pill ok">אומת</span>':s==="draft"?'<span class="pill draft">טיוטה · לא אומת</span>':'<span class="pill none">אין סיכום</span>'; }
+  function researchCard(b){
+    function row(k,v,isHtml){ var empty=!(v&&String(v).trim());
+      return '<div class="row"><div class="k">'+k+'</div><div class="v'+(empty?' muted':'')+'">'+(empty?'— לא מולא':(isHtml?v:esc(v)))+'</div></div>'; }
+    var fl=floorsOf(b);
+    var floorTxt=fl.length?fl.map(function(n){var f=FLOORS[n-1];return f?f.label:("קומה "+n);}).join("\n"):"";
+    var heads=(b.heads||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
+    var headsHtml=heads.length?'<ol>'+heads.map(function(h){return '<li>'+esc(h)+'</li>';}).join("")+'</ol>':"";
+    var acc=b.accessible==="yes"?'<span class="pill ok">כן</span>':b.accessible==="no"?'<span class="pill no">לא</span>':'<span class="pill unk">לא סומן</span>';
+    if(b.fileUrl) acc+=' &nbsp;<a href="'+esc(b.fileUrl)+'" target="_blank" rel="noopener">פתח קובץ</a>';
+    return '<div class="rc">'+
+      (b.needsReview?'<div class="row"><div class="k">שים לב</div><div class="v"><span class="pill draft">מולא ע״י Claude ממסמכי הפרויקט — לבדוק</span> נעלם אחרי שמירה ב"ערוך פרטים".</div></div>':'')+
+      row("דיסציפלינה",(b.discipline&&DISC[b.discipline])?'<span class="dsw" style="background:'+DISC[b.discipline].c+'"></span>'+DISC[b.discipline].label:"",true)+
+      row("ראשי פרקים",headsHtml,true)+
+      row("בסקירה",floorTxt)+
+      row("מה לקחתי",b.took)+
+      row("איפה במקור",b.whereSource)+
+      row("איפה אצלי",b.whereMine)+
+      row("נגיש לי",acc,true)+
+    '</div>';
+  }
   window.makePlaceholder=function(title){var d=document.createElement("div");d.className="cover placeholder";d.textContent=title||"ללא כריכה";return d;};
 
   // best-effort: pull dominant color from the cover image; silently ignore if blocked
@@ -743,8 +949,25 @@
   function setLibSeg(v){formCollection=v;Array.prototype.forEach.call(document.querySelectorAll("#libSeg button"),function(b){b.classList.toggle("on",b.getAttribute("data-lib")===v);});}
   Array.prototype.forEach.call(document.querySelectorAll("#libSeg button"),function(b){b.addEventListener("click",function(){setLibSeg(b.getAttribute("data-lib"));});});
 
+  var formSum="draft", formAcc="", formDisc="", dupConfirm=null;
+  function setDisc(v){formDisc=v;Array.prototype.forEach.call(document.querySelectorAll("#discSeg button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v);});}
+  Array.prototype.forEach.call(document.querySelectorAll("#discSeg button"),function(b){b.addEventListener("click",function(){setDisc(formDisc===b.getAttribute("data-v")?"":b.getAttribute("data-v"));});});
+  function setSum(v){formSum=v;Array.prototype.forEach.call(document.querySelectorAll("#sumSeg button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v);});}
+  function setAcc(v){formAcc=v;Array.prototype.forEach.call(document.querySelectorAll("#accSeg button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v);});}
+  Array.prototype.forEach.call(document.querySelectorAll("#sumSeg button"),function(b){b.addEventListener("click",function(){setSum(b.getAttribute("data-v"));});});
+  Array.prototype.forEach.call(document.querySelectorAll("#accSeg button"),function(b){b.addEventListener("click",function(){setAcc(b.getAttribute("data-v"));});});
   function openForm(book){
     editingId=book?book.id:null;
+    var fl=book?floorsOf(book):[];
+    Array.prototype.forEach.call(document.querySelectorAll("#floorChk input"),function(c){c.checked=fl.indexOf(Number(c.value))!==-1;});
+    setSum(book&&book.summaryStatus==="verified"?"verified":"draft");
+    setAcc(book?(book.accessible||""):"");
+    setDisc(book?(book.discipline||""):""); dupConfirm=null;
+    $("#heads").value=book?book.heads||"":"";
+    $("#took").value=book?book.took||"":"";
+    $("#whereSource").value=book?book.whereSource||"":"";
+    $("#whereMine").value=book?book.whereMine||"":"";
+    $("#fileUrl").value=book?book.fileUrl||"":"";
     formPrimary=book?(book.themePrimary||""):"";
     formAccent=book?(book.themeAccent||""):"";
     $("#formTitle").textContent=book?"ערוך פרטים":"הוסף";
@@ -772,8 +995,20 @@
       titleHe:$("#titleHe").value.trim(),titleEn:$("#titleEn").value.trim(),
       authorHe:$("#authorHe").value.trim(),authorEn:$("#authorEn").value.trim(),
       year:$("#year").value.trim(),coverUrl:$("#coverUrl").value.trim(),blurb:$("#blurb").value.trim(),keyword:$("#keyword").value.trim(),
-      themePrimary:formPrimary,themeAccent:formAccent,read:isReadShelf(formShelf),notes:""};
+      themePrimary:formPrimary,themeAccent:formAccent,read:isReadShelf(formShelf),notes:"",
+      floors:Array.prototype.filter.call(document.querySelectorAll("#floorChk input"),function(c){return c.checked;}).map(function(c){return Number(c.value);}),
+      summaryStatus:formSum, heads:$("#heads").value.trim(), took:$("#took").value.trim(),
+      whereSource:$("#whereSource").value.trim(), whereMine:$("#whereMine").value.trim(),
+      accessible:formAcc, fileUrl:$("#fileUrl").value.trim(), needsReview:false, discipline:formDisc};
     if(!b.titleHe&&!b.titleEn){setStatus("צריך לפחות כותרת אחת (עברית או אנגלית).","err");return;}
+    var others=(await allBooks()).filter(function(x){return x.id!==b.id;});
+    var myKeys=dupKey(b).filter(function(k){return k.length>=6;});
+    var hit=others.filter(function(x){return dupKey(x).some(function(k){return myKeys.indexOf(k)!==-1;});})[0];
+    if(hit && dupConfirm!==hit.id){
+      dupConfirm=hit.id;
+      setStatus("נראה שזה כבר במדף: “"+(hit.titleHe||hit.titleEn)+"”. לחץ שוב על שמירה כדי לשמור בכל זאת.","err");
+      $("#searchStatus").scrollIntoView({block:"center"}); return;
+    }
     if(editingId){var old=await getBook(editingId);if(old){b.notes=old.notes;}}
     await saveBook(b);closeOverlay($("#formOverlay"));render();
   });
@@ -932,6 +1167,39 @@
       render();
     });
   });
+
+  function wireBar(sel,attr,setter){
+    Array.prototype.forEach.call(document.querySelectorAll(sel+" button["+attr+"]"),function(btn){
+      btn.addEventListener("click",function(){
+        setter(btn.getAttribute(attr));
+        Array.prototype.forEach.call(document.querySelectorAll(sel+" button["+attr+"]"),function(x){x.classList.remove("on");});
+        btn.classList.add("on"); render();
+      });
+    });
+  }
+  var rvList=[], rvI=0;
+  async function openReview(){
+    var all=(await allBooks()).filter(passesLib).filter(passesR).filter(function(b){return (b.heads||"").trim() && (dFilter==="all"||b.discipline===dFilter);});
+    rvList=all.sort(function(){return Math.random()-0.5;}); rvI=0; showCard(false); showOverlay($("#reviewOverlay"));
+  }
+  function showCard(reveal){
+    var body=$("#reviewBody");
+    if(!rvList.length){ body.innerHTML='<p>אין בסינון הנוכחי פריטים עם ראשי פרקים.</p>'; return; }
+    var b=rvList[rvI], d=DISC[b.discipline];
+    var heads=(b.heads||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
+    body.innerHTML='<div style="color:#5c4d3c;font-size:12px">'+(rvI+1)+' / '+rvList.length+(d?' · <span class="dsw" style="background:'+d.c+'"></span>'+d.label:'')+(floorsOf(b).length?' · קומה '+floorsOf(b).join(", "):'')+'</div>'+
+      '<h3 style="font-family:Frank Ruhl Libre,serif;color:#241a12;margin:8px 0 2px">'+esc(b.titleHe||b.titleEn)+'</h3>'+
+      '<div style="color:#5c4d3c;margin-bottom:14px">'+esc(b.authorHe||b.authorEn||"")+(b.year?' · '+esc(b.year):'')+'</div>'+
+      (reveal
+        ? '<ol style="color:#241a12;line-height:1.7">'+heads.map(function(h){return '<li>'+esc(h)+'</li>';}).join("")+'</ol>'+(b.took?'<div style="color:#241a12;border-top:1px solid #cbbb9c;padding-top:8px"><b>מה לקחתי:</b> '+esc(b.took)+'</div>':'')
+        : '<p style="color:#5c4d3c">נסה להיזכר: מה '+heads.length+' הטענות המרכזיות? ומה לקחת מכאן?</p>')+
+      '<div class="form-actions">'+(reveal?'':'<button class="btn btn-primary" id="rvShow">הצג</button>')+'<button class="btn btn-edit" id="rvNext">הבא ←</button></div>';
+    var sh=$("#rvShow"); if(sh) sh.addEventListener("click",function(){showCard(true);});
+    $("#rvNext").addEventListener("click",function(){ rvI=(rvI+1)%rvList.length; showCard(false); });
+  }
+  $("#reviewBtn").addEventListener("click",function(e){e.stopPropagation();openReview();});
+  wireBar("#viewbar","data-view",function(v){viewMode=v;});
+  wireBar("#filterbar","data-f",function(v){rFilter=v;});
 
   if(!hasStore && !hasLS){setTimeout(function(){var e=$("#count");if(e)e.textContent+=" · שמירה זמנית לסשן זה";},300);}
   render();

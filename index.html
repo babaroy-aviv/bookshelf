@@ -375,6 +375,7 @@
           <label><input type="checkbox" value="4">4 הממד האופקי</label>
           <label><input type="checkbox" value="5">5 השבר המוסרי</label>
           <label><input type="checkbox" value="6">6 דרכי התמודדות</label>
+          <label><input type="checkbox" value="7">שאלת מחקר ומתודולוגיה</label>
         </div>
       </div>
       <div class="field">
@@ -630,7 +631,8 @@
     {n:3,label:"קומה 3 · המנגנון המוסדי"},
     {n:4,label:"קומה 4 · הממד האופקי"},
     {n:5,label:"קומה 5 · השבר המוסרי הכרוני"},
-    {n:6,label:"קומה 6 · דרכי התמודדות"}
+    {n:6,label:"קומה 6 · דרכי התמודדות"},
+    {n:7,label:"שאלת מחקר ומתודולוגיה"}
   ];
   var DISC={
     edu:{label:"מחקר חינוך",c:"#2f5d8a",a:"#1b3651"},
@@ -649,7 +651,7 @@
     return d;
   }
   var dupSet={};
-  function floorsOf(b){ return Array.isArray(b.floors)?b.floors.map(Number).filter(function(x){return x>=1&&x<=6;}):[]; }
+  function floorsOf(b){ return Array.isArray(b.floors)?b.floors.map(Number).filter(function(x){return x>=1&&x<=7;}):[]; }
   function sumState(b){ if(!(b.blurb||"").trim()) return "none"; return b.summaryStatus==="verified"?"verified":"draft"; }
   function passesR(b){
     switch(rFilter){
